@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrewBar POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        /* Products Grid */
+        .products-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-card.cyan {
+            border-color: #00d4ff;
+        }
+
+        .product-card.orange {
+            border-color: #ff9500;
+        }
+
+        .product-card.red {
+            border-color: #ff6b6b;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-size: 16px;
+            color: #ffd700;
+        }
+
+        .add-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #00d4ff;
+            border: none;
+            color: #1a2332;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.6);
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+        }
+
+        .product-card.orange .add-btn {
+            background: #ff9500;
+            box-shadow: 0 4px 15px rgba(255, 149, 0, 0.4);
+        }
+
+        .product-card.orange .add-btn:hover {
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.6);
+        }
+
+        /* Order Section */
+        .order-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+
+        .order-header {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .order-list {
+            flex: 1;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .order-item:hover {
+            background: rgba(255, 100, 100, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .order-item-name {
+            font-size: 16px;
+        }
+
+        .order-item-price {
+            font-size: 16px;
+            color: #ffd700;
+        }
+
+        .order-item-qty {
+            font-size: 14px;
+            color: #aaa;
+            margin-right: 10px;
+        }
+
+        .empty-order {
+            text-align: center;
+            color: #888;
+            padding: 40px 20px;
+            font-size: 16px;
+        }
+
+        .order-total {
+            padding: 20px 0;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .total-label {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .total-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .total-tax {
+            font-size: 14px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Payment Buttons */
+        .payment-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .payment-btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .payment-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .payment-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .payment-btn:not(:disabled):active {
+            transform: translateY(0);
+        }
+
+        .btn-card {
+            background: #00d4ff;
+            color: #1a2332;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-card:not(:disabled):hover {
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.6);
+        }
+
+        .btn-cash {
+            background: #ffa500;
+            color: #1a2332;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4);
+        }
+
+        .btn-cash:not(:disabled):hover {
+            box-shadow: 0 8px 25px rgba(255, 165, 0, 0.6);
+        }
+
+        .clear-btn {
+            background: rgba(255, 100, 100, 0.3);
+            color: #fff;
+            padding: 12px 20px;
+            border: 1px solid rgba(255, 100, 100, 0.5);
+            margin-top: 10px;
+        }
+
+        .clear-btn:not(:disabled):hover {
+            background: rgba(255, 100, 100, 0.5);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-section {
+                order: 2;
+            }
+
+            .order-section {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .products-section {
+                grid-template-columns: 1fr;
+            }
+
+            .header-info {
+                flex-direction: column;
+                gap: 10px;
+                text-align: right;
+            }
+        }
+
+        /* Success Animation */
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .success-animation {
+            animation: successPulse 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">☕</span>
+                <span>BrewBar POS</span>
+            </div>
+            <div class="header-info">
+                <div id="datetime">Medarbejder: Maj | Vagt: 10:00 - 18:00</div>
+                <div class="status">
+                    Status: <span class="status-dot"></span> <span>Aktiv</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Products Section -->
+            <div class="products-section" id="products">
+                <!-- Products will be generated by JavaScript -->
+            </div>
+
+            <!-- Order Section -->
+            <div class="order-section">
+                <div class="order-header">Nuværende Ordre</div>
+                
+                <div class="order-list" id="orderList">
+                    <div class="empty-order">Ingen varer i ordren</div>
+                </div>
+
+                <div class="order-total">
+                    <div class="total-label">Total:</div>
+                    <div class="total-amount" id="totalAmount">0 DKK</div>
+                    <div class="total-tax">Inkl. Moms</div>
+                </div>
+
+                <div class="payment-buttons">
+                    <button class="payment-btn btn-card" id="btnCard" disabled>
+                        BETAL (Kort/MobilePay)
+                    </button>
+                    <button class="payment-btn btn-cash" id="btnCash" disabled>
+                        Kontant
+                    </button>
+                    <button class="payment-btn clear-btn" id="btnClear" disabled>
+                        Ryd Ordre
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product Data
+        const products = [
+            { id: 1, name: 'Sort Kaffe', price: 30, emoji: '☕', color: 'cyan' },
+            { id: 2, name: 'Caffè Latte', price: 45, emoji: '🥛', color: 'orange' },
+            { id: 3, name: 'Chokoladekage', price: 35, emoji: '🍰', color: 'red' },
+            { id: 4, name: 'Kanelsnegl', price: 28, emoji: '🥐', color: 'orange' }
+        ];
+
+        // Order State
+        let currentOrder = [];
+
+        // Initialize Products
+        function initProducts() {
+            const productsContainer = document.getElementById('products');
+            productsContainer.innerHTML = products.map(product => `
+                <div class="product-card ${product.color}" onclick="addToOrder(${product.id})">
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${product.price} DKK</div>
+                    </div>
+                    <button class="add-btn" onclick="addToOrder(${product.id}); event.stopPropagation();">+</button>
+                </div>
+            `).join('');
+        }
+
+        // Add Product to Order
+        function addToOrder(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // Check if product already in order
+            const existingItem = currentOrder.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                currentOrder.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+
+            updateOrderDisplay();
+        }
+
+        // Remove Item from Order
+        function removeFromOrder(index) {
+            const item = currentOrder[index];
+            
+            if (item.quantity > 1) {
+                item.quantity--;
+            } else {
+                currentOrder.splice(index, 1);
+            }
+
+            updateOrderDisplay();
+        }
+
+        // Clear Entire Order
+        function clearOrder() {
+            if (currentOrder.length === 0) return;
+            
+            if (confirm('Er du sikker på du vil rydde hele ordren?')) {
+                currentOrder = [];
+                updateOrderDisplay();
+            }
+        }
+
+        // Calculate Total
+        function calculateTotal() {
+            return currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        }
+
+        // Update Order Display
+        function updateOrderDisplay() {
+            const orderList = document.getElementById('orderList');
+            const totalAmount = document.getElementById('totalAmount');
+            const btnCard = document.getElementById('btnCard');
+            const btnCash = document.getElementById('btnCash');
+            const btnClear = document.getElementById('btnClear');
+
+            // Update Order List
+            if (currentOrder.length === 0) {
+                orderList.innerHTML = '<div class="empty-order">Ingen varer i ordren</div>';
+                btnCard.disabled = true;
+                btnCash.disabled = true;
+                btnClear.disabled = true;
+            } else {
+                orderList.innerHTML = currentOrder.map((item, index) => `
+                    <div class="order-item" onclick="removeFromOrder(${index})" title="Klik for at fjerne">
+                        <div class="order-item-name">
+                            <span class="order-item-qty">${item.quantity}x</span>
+                            ${item.name}
+                        </div>
+                        <div class="order-item-price">${item.price * item.quantity} DKK</div>
+                    </div>
+                `).join('');
+                
+                btnCard.disabled = false;
+                btnCash.disabled = false;
+                btnClear.disabled = false;
+            }
+
+            // Update Total
+            const total = calculateTotal();
+            totalAmount.textContent = `${total} DKK`;
+            
+            // Add animation
+            totalAmount.classList.add('success-animation');
+            setTimeout(() => totalAmount.classList.remove('success-animation'), 300);
+        }
+
+        // Handle Payment
+        function handlePayment(method) {
+            if (currentOrder.length === 0) return;
+
+            const total = calculateTotal();
+            const methodName = method === 'card' ? 'Kort/MobilePay' : 'Kontant';
+            
+            // Show confirmation
+            const confirmMsg = `Bekræft betaling:\n\n` +
+                              `Betalingsmetode: ${methodName}\n` +
+                              `Total: ${total} DKK\n\n` +
+                              `Fortsæt?`;
+
+            if (confirm(confirmMsg)) {
+                // Success message
+                alert(`✓ Betaling gennemført!\n\nMetode: ${methodName}\nBeløb: ${total} DKK\n\nTak for dit køb!`);
+                
+                // Clear order
+                currentOrder = [];
+                updateOrderDisplay();
+            }
+        }
+
+        // Update Date/Time
+        function updateDateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('da-DK', { day: 'numeric', month: 'short' });
+            document.getElementById('datetime').textContent = 
+                `${dateStr} | ${timeStr} | Status: Aktiv`;
+        }
+
+        // Event Listeners
+        document.getElementById('btnCard').addEventListener('click', () => handlePayment('card'));
+        document.getElementById('btnCash').addEventListener('click', () => handlePayment('cash'));
+        document.getElementById('btnClear').addEventListener('click', clearOrder);
+
+        // Initialize
+        initProducts();
+        updateOrderDisplay();
+        updateDateTime();
+        setInterval(updateDateTime, 60000); // Update every minute
+    </script>
+</body>
+</html>
